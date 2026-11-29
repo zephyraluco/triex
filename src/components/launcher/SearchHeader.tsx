@@ -8,7 +8,6 @@ import {
 } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import {
-  ArrowLeft,
   Blocks,
   ExternalLink,
   FileText,
@@ -18,7 +17,6 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
 import { ipc } from "@/lib/ipc";
 import { getPluginAssetUrl } from "@/lib/protocol";
 import { cn } from "@/lib/utils";
@@ -85,85 +83,125 @@ function TriexLogoGlyph({ className = "size-4" }: { className?: string }) {
 
 function TriexBrandBadge() {
   const settingsOpen = useLauncherStore((s) => s.settingsOpen);
-  const activePlugin = useLauncherStore((s) => s.activePlugin);
-  const viewLoading = useLauncherStore((s) => s.viewLoading);
   const toggleSettings = useLauncherStore((s) => s.toggleSettings);
 
-  const isPluginView = !settingsOpen && Boolean(activePlugin);
-  const pluginLogoUrl =
-    isPluginView && activePlugin
-      ? getPluginAssetUrl(activePlugin.pluginId, activePlugin.logo)
-      : null;
+  return (
+    <Button
+      type="button"
+      size="icon"
+      variant="default"
+      onClick={toggleSettings}
+      onContextMenu={(event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        void ipc.showBrandContextMenu();
+      }}
+      aria-label={settingsOpen ? "返回搜索" : "打开设置"}
+      className="size-9 shrink-0 overflow-hidden rounded-full shadow-xs"
+    >
+      <TriexLogoGlyph className="size-5" />
+    </Button>
+  );
+}
+
+interface ActiveModePillProps {
+  label: string;
+  logoUrl?: string | null;
+  fallbackIcon: "brand" | "plugin";
+  loading?: boolean;
+  onClose: () => void;
+  closeLabel: string;
+}
+
+function ActiveModePill({
+  label,
+  logoUrl,
+  fallbackIcon,
+  loading = false,
+  onClose,
+  closeLabel,
+}: ActiveModePillProps) {
   const [logoFailed, setLogoFailed] = useState(false);
 
   useEffect(() => {
     setLogoFailed(false);
-  }, [pluginLogoUrl]);
+  }, [logoUrl]);
 
-  const ringColor = isPluginView ? "text-violet-500" : "text-primary";
+  const isPlugin = fallbackIcon === "plugin";
+  const showPluginImage = isPlugin && Boolean(logoUrl) && !logoFailed;
+  const ringColor = isPlugin ? "text-violet-500" : "text-primary";
 
   return (
-    <div className="relative flex size-9 shrink-0 items-center justify-center">
-      {viewLoading && (
-        <svg
-          viewBox="0 0 44 44"
-          className={cn(
-            "pointer-events-none absolute -inset-[3px] size-[42px] animate-spin",
-            ringColor,
-          )}
-          aria-hidden="true"
-        >
-          <circle
-            cx="22"
-            cy="22"
-            r="20"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeDasharray="36 90"
-            className="opacity-90"
-          />
-        </svg>
-      )}
-
-      <Button
-        type="button"
-        size="icon"
-        variant="default"
-        onClick={toggleSettings}
-        onContextMenu={(event) => {
-          event.preventDefault();
-          event.stopPropagation();
-          void ipc.showBrandContextMenu();
-        }}
-        aria-label={settingsOpen ? "返回搜索" : "打开设置"}
-        className={cn(
-          "size-9 shrink-0 overflow-hidden rounded-full shadow-xs",
-          isPluginView &&
-            (!pluginLogoUrl || logoFailed) &&
-            "bg-violet-600 text-white hover:bg-violet-600/90",
-          isPluginView &&
-            pluginLogoUrl &&
-            !logoFailed &&
-            "bg-surface hover:bg-surface-hover",
-        )}
-      >
-        {isPluginView ? (
-          pluginLogoUrl && !logoFailed ? (
-            <img
-              src={pluginLogoUrl}
-              alt=""
-              onError={() => setLogoFailed(true)}
-              className="size-full object-cover"
+    <div
+      onContextMenu={(event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        void ipc.showBrandContextMenu();
+      }}
+      className="-ml-1 flex h-11 max-w-[280px] shrink-0 items-center gap-2.5 rounded-full bg-surface-active pl-1 pr-2 text-foreground select-none"
+    >
+      <div className="relative flex size-9 shrink-0 items-center justify-center">
+        {loading && (
+          <svg
+            viewBox="0 0 44 44"
+            className={cn(
+              "pointer-events-none absolute -inset-[3px] size-[42px] animate-spin",
+              ringColor,
+            )}
+            aria-hidden="true"
+          >
+            <circle
+              cx="22"
+              cy="22"
+              r="20"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeDasharray="36 90"
+              className="opacity-90"
             />
-          ) : (
-            <Blocks className="size-[18px]" />
-          )
-        ) : (
-          <TriexLogoGlyph className="size-5" />
+          </svg>
         )}
-      </Button>
+
+        <div
+          className={cn(
+            "flex size-9 items-center justify-center overflow-hidden rounded-full shadow-xs",
+            !isPlugin && "bg-primary text-primary-foreground",
+            isPlugin && !showPluginImage && "bg-violet-600 text-white",
+            showPluginImage && "bg-surface",
+          )}
+        >
+          {isPlugin ? (
+            showPluginImage && logoUrl ? (
+              <img
+                src={logoUrl}
+                alt=""
+                draggable={false}
+                onError={() => setLogoFailed(true)}
+                className="size-full object-cover"
+              />
+            ) : (
+              <Blocks className="size-[18px]" />
+            )
+          ) : (
+            <TriexLogoGlyph className="size-5" />
+          )}
+        </div>
+      </div>
+
+      <span className="truncate text-[15px] font-normal tracking-tight text-foreground/95">
+        {label}
+      </span>
+
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label={closeLabel}
+        className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/[0.08] hover:text-foreground"
+      >
+        <X className="size-4" strokeWidth={1.75} />
+      </button>
     </div>
   );
 }
@@ -177,13 +215,20 @@ export function SearchHeader({ inputRef }: SearchHeaderProps) {
   const closeSettings = useLauncherStore((s) => s.closeSettings);
   const activePlugin = useLauncherStore((s) => s.activePlugin);
   const setActivePlugin = useLauncherStore((s) => s.setActivePlugin);
+  const viewLoading = useLauncherStore((s) => s.viewLoading);
   const attachment = useLauncherStore((s) => s.attachment);
   const setAttachment = useLauncherStore((s) => s.setAttachment);
   const statusMessage = useLauncherStore((s) => s.statusMessage);
 
+  const handleCloseSettings = () => {
+    closeSettings();
+    requestAnimationFrame(() => inputRef.current?.focus());
+  };
+
   const handleClosePlugin = () => {
     void ipc.closePlugin();
     setActivePlugin(null);
+    requestAnimationFrame(() => inputRef.current?.focus());
   };
 
   const handleDetachPlugin = () => {
@@ -198,6 +243,11 @@ export function SearchHeader({ inputRef }: SearchHeaderProps) {
 
   const handleSubInputKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.nativeEvent.isComposing) return;
+    if (event.key === "Backspace" && subInput.length === 0) {
+      event.preventDefault();
+      handleClosePlugin();
+      return;
+    }
     if (event.key === "Enter" || event.key === "ArrowUp" || event.key === "ArrowDown") {
       event.preventDefault();
       void ipc.forwardSubInputKeydown(event.key, event.shiftKey);
@@ -257,31 +307,15 @@ export function SearchHeader({ inputRef }: SearchHeaderProps) {
     return (
       <div
         onMouseDown={handleHeaderMouseDown}
-        className="flex h-16 shrink-0 items-center gap-3 border-b border-border/70 px-4"
+        className="relative flex h-16 shrink-0 items-center gap-3 px-4 after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-border/70"
       >
-        <TriexBrandBadge />
-
-        <div className="flex items-center gap-2.5">
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={() => {
-              closeSettings();
-              requestAnimationFrame(() => inputRef.current?.focus());
-            }}
-            className="h-8 gap-1.5 rounded-lg border border-border/70 bg-surface px-2.5 text-xs font-medium text-foreground hover:bg-surface-hover"
-          >
-            <ArrowLeft className="size-3.5" />
-            <span>返回搜索</span>
-          </Button>
-
-          <Separator orientation="vertical" className="h-4 bg-border/80" />
-
-          <span className="text-[15px] font-semibold tracking-tight text-foreground">
-            偏好设置
-          </span>
-        </div>
+        <ActiveModePill
+          label="偏好设置"
+          fallbackIcon="brand"
+          loading={viewLoading}
+          onClose={handleCloseSettings}
+          closeLabel="关闭偏好设置"
+        />
 
         <div className="h-full flex-1" />
 
@@ -315,20 +349,16 @@ export function SearchHeader({ inputRef }: SearchHeaderProps) {
       onMouseDown={handleHeaderMouseDown}
       className="flex h-16 shrink-0 items-center gap-3 px-4"
     >
-      <TriexBrandBadge />
-
       {activePlugin ? (
         <>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={handleClosePlugin}
-            className="h-8 shrink-0 gap-1.5 rounded-lg border border-border/70 bg-surface px-2.5 text-xs font-medium text-foreground hover:bg-surface-hover"
-          >
-            <ArrowLeft className="size-3.5" />
-            <span>{activePlugin.pluginName}</span>
-          </Button>
+          <ActiveModePill
+            label={activePlugin.pluginName}
+            logoUrl={getPluginAssetUrl(activePlugin.pluginId, activePlugin.logo)}
+            fallbackIcon="plugin"
+            loading={viewLoading}
+            onClose={handleClosePlugin}
+            closeLabel={`关闭 ${activePlugin.pluginName}`}
+          />
 
           <input
             ref={inputRef}
@@ -365,6 +395,7 @@ export function SearchHeader({ inputRef }: SearchHeaderProps) {
         </>
       ) : (
         <>
+          <TriexBrandBadge />
           {attachment && (
             <Badge
               variant="secondary"
