@@ -5,13 +5,11 @@ pub mod win32;
 
 use std::collections::HashSet;
 
-use crate::config::AppPaths;
-use crate::platform::icon::ensure_icon_cached;
 use crate::search::index::{ItemKind, RawSearchItem};
 use crate::storage::plugin_repo::InstalledPluginRecord;
 
 /// Performs a full scan across Win32 shortcuts, UWP apps, built-in system commands, and enabled plugins.
-/// Icon extraction is intentionally decoupled into [`warm_missing_icons`] so index swaps are never blocked.
+/// Application icons are extracted lazily on demand by the `icon://` protocol handler.
 pub fn scan_all_items(
     custom_dirs: &[String],
     plugins: &[InstalledPluginRecord],
@@ -78,28 +76,4 @@ pub fn scan_all_items(
     }
 
     items
-}
-
-/// Extracts and caches missing 64x64 PNG icons for scanned items on a background worker thread.
-/// Returns the number of newly cached icon files.
-pub fn warm_missing_icons(items: &[RawSearchItem], paths: &AppPaths) -> usize {
-    let mut extracted = 0usize;
-    for item in items {
-        if item.icon_key.is_empty() {
-            continue;
-        }
-        let icon_file = paths.icon_file(&item.icon_key);
-        if icon_file.exists() {
-            continue;
-        }
-        let source = match item.kind {
-            ItemKind::App => item.exec_path.clone(),
-            ItemKind::UwpApp => format!("shell:AppsFolder\\{}", item.exec_path),
-            _ => continue,
-        };
-        if ensure_icon_cached(&source, &icon_file).is_ok() {
-            extracted += 1;
-        }
-    }
-    extracted
 }

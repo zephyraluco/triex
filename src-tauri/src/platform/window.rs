@@ -117,7 +117,7 @@ pub fn restore_foreground_hwnd(hwnd_raw: isize) {
     }
     let hwnd = HWND(hwnd_raw as *mut c_void);
     unsafe {
-        if IsWindow(hwnd).as_bool() {
+        if IsWindow(Some(hwnd)).as_bool() {
             let _ = SetForegroundWindow(hwnd);
         }
     }

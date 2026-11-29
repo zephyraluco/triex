@@ -1,29 +1,17 @@
 import { useState } from "react";
-import { Plus, RefreshCw, Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ipc } from "@/lib/ipc";
-import { cn } from "@/lib/utils";
 import { useSettingsStore } from "@/stores/useSettingsStore";
-import { ContentSection, notifyStatus } from "./SettingsPrimitives";
+import { ContentSection } from "./SettingsPrimitives";
 
 export function IndexSettings() {
   const settings = useSettingsStore((s) => s.settings);
   const patchSettings = useSettingsStore((s) => s.patchSettings);
   const [newDir, setNewDir] = useState("");
   const [newExcluded, setNewExcluded] = useState("");
-  const [rebuilding, setRebuilding] = useState(false);
-  const handleRebuild = async () => {
-    setRebuilding(true);
-    try {
-      const status = await ipc.rebuildIndex();
-      notifyStatus(`已索引 ${status.totalIndexed} 项`);
-    } finally {
-      setRebuilding(false);
-    }
-  };
 
   const handleAddDir = () => {
     if (!settings) return;
@@ -42,31 +30,13 @@ export function IndexSettings() {
   };
 
   if (!settings) return null;
-  return (<ContentSection
-              title="本地启动"
-              description="管理开始菜单 (.lnk)、UWP / MSIX 应用扫描目录与屏蔽项。"
-            >
-              <div className="max-w-lg space-y-5">
-                <div className="flex items-center justify-between rounded-xl border border-border/70 bg-surface px-4 py-3">
-                  <div className="space-y-0.5 pr-4">
-                    <div className="text-[13px] font-medium">应用索引与图标缓存</div>
-                    <p className="text-xs text-muted-foreground">
-                      重新扫描本地应用并刷新图标缓存。
-                    </p>
-                  </div>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="rounded-lg border-border/80 bg-surface hover:bg-surface-hover"
-                    disabled={rebuilding}
-                    onClick={() => void handleRebuild()}
-                  >
-                    <RefreshCw className={cn("size-3.5", rebuilding && "animate-spin")} />
-                    <span>{rebuilding ? "扫描中..." : "立即重建"}</span>
-                  </Button>
-                </div>
-
-                <div className="space-y-2">
+  return (
+    <ContentSection
+      title="本地启动"
+      description="管理自定义应用扫描目录与屏蔽项；系统应用与 UWP 应用变更会自动同步。"
+    >
+      <div className="max-w-lg space-y-5">
+        <div className="space-y-2">
                   <Label htmlFor="custom-dir" className="text-[13px]">
                     自定义扫描目录
                   </Label>

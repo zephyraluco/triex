@@ -7,6 +7,8 @@ use notify::RecommendedWatcher;
 use crate::commands::updater::UpdateMetadata;
 use crate::config::{AppPaths, AppSettings};
 use crate::error::AppResult;
+use crate::platform::icon::IconMemoryCache;
+use crate::platform::scanner::watcher::UwpPackageWatcher;
 use crate::plugins::backend::PluginBackendManager;
 use crate::plugins::manager::ActivePluginSession;
 use crate::search::SearchEngine;
@@ -21,7 +23,6 @@ pub enum ContextMenuAction {
     RemoveRecent { item_id: String },
     OpenFolder { item_id: String },
     ToggleDashboard,
-    RebuildIndex,
     OpenSettings,
     QuitApp,
 }
@@ -73,6 +74,8 @@ pub struct AppState {
     pub plugins_cache: RwLock<HashMap<String, InstalledPluginRecord>>,
     pub plugin_backends: PluginBackendManager,
     pub dir_watcher: Mutex<Option<RecommendedWatcher>>,
+    pub uwp_watcher: Mutex<Option<UwpPackageWatcher>>,
+    pub icon_cache: Mutex<IconMemoryCache>,
     pub pending_update: tokio::sync::Mutex<Option<tauri_plugin_updater::Update>>,
     pub cached_update_meta: Mutex<Option<UpdateMetadata>>,
 }
@@ -105,6 +108,8 @@ impl AppState {
             plugins_cache: RwLock::new(initial_plugins),
             plugin_backends: PluginBackendManager::new(),
             dir_watcher: Mutex::new(None),
+            uwp_watcher: Mutex::new(None),
+            icon_cache: Mutex::new(IconMemoryCache::default()),
             pending_update: tokio::sync::Mutex::new(None),
             cached_update_meta: Mutex::new(None),
         }

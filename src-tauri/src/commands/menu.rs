@@ -4,7 +4,6 @@ use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::{AppHandle, Emitter, Manager};
 
 use crate::commands::launcher::{launch_item_by_id, open_folder_by_id, remove_recent_by_id};
-use crate::commands::search::trigger_rebuild_index;
 use crate::commands::settings::{close_settings_view, open_settings_window, toggle_pin};
 use crate::error::{AppError, AppResult};
 use crate::search::index::ItemKind;
@@ -112,10 +111,6 @@ pub fn popup_item_context_menu(app: &AppHandle, item_id: &str) -> AppResult<()> 
     let sep = PredefinedMenuItem::separator(app)?;
     menu.append(&sep)?;
 
-    let rebuild_mi = MenuItem::with_id(app, "ctx:rebuild", "重建应用索引", true, None::<&str>)?;
-    actions.insert("ctx:rebuild".to_string(), ContextMenuAction::RebuildIndex);
-    menu.append(&rebuild_mi)?;
-
     let settings_mi = MenuItem::with_id(app, "ctx:settings", "偏好设置", true, None::<&str>)?;
     actions.insert("ctx:settings".to_string(), ContextMenuAction::OpenSettings);
     menu.append(&settings_mi)?;
@@ -154,11 +149,6 @@ pub fn popup_brand_context_menu(app: &AppHandle) -> AppResult<()> {
         ContextMenuAction::ToggleDashboard,
     );
     menu.append(&dash_mi)?;
-
-    let rebuild_mi =
-        MenuItem::with_id(app, "ctx:brand-rebuild", "重建应用索引", true, None::<&str>)?;
-    actions.insert("ctx:brand-rebuild".to_string(), ContextMenuAction::RebuildIndex);
-    menu.append(&rebuild_mi)?;
 
     let sep = PredefinedMenuItem::separator(app)?;
     menu.append(&sep)?;
@@ -225,18 +215,6 @@ pub fn handle_context_menu_event(app: &AppHandle, menu_id: &str) {
         ContextMenuAction::ToggleDashboard => {
             close_settings_view(app);
             let _ = app.emit("triex://toggle-dashboard", ());
-        }
-        ContextMenuAction::RebuildIndex => {
-            let handle = app.clone();
-            let _ = app.emit("triex://status-message", "正在重建索引...");
-            tauri::async_runtime::spawn(async move {
-                if let Ok(status) = trigger_rebuild_index(&handle).await {
-                    let _ = handle.emit(
-                        "triex://status-message",
-                        format!("已更新 {} 项", status.total_indexed),
-                    );
-                }
-            });
         }
         ContextMenuAction::OpenSettings => {
             let handle = app.clone();

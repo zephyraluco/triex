@@ -20,7 +20,9 @@ use tracing_subscriber::EnvFilter;
 use crate::commands::launcher::{hide_main_launcher, show_main_launcher};
 use crate::commands::menu::handle_context_menu_event;
 use crate::commands::plugin::install_plugin_source;
-use crate::commands::search::{refresh_directory_watcher, trigger_rebuild_index};
+use crate::commands::search::{
+    refresh_directory_watcher, start_uwp_package_watcher, trigger_rebuild_index,
+};
 use crate::commands::settings::register_launcher_hotkey;
 use crate::commands::updater::check_for_update_inner;
 use crate::config::AppPaths;
@@ -82,8 +84,8 @@ pub fn run() {
             None,
         ))
         .plugin(tauri_plugin_updater::Builder::new().build())
-        .register_uri_scheme_protocol("icon", |ctx, request| {
-            handle_icon_protocol(ctx.app_handle(), request)
+        .register_asynchronous_uri_scheme_protocol("icon", |ctx, request, responder| {
+            handle_icon_protocol(ctx.app_handle(), request, responder);
         })
         .register_uri_scheme_protocol("plugin", |ctx, request| {
             handle_plugin_protocol(ctx.app_handle(), request)
@@ -237,15 +239,17 @@ pub fn run() {
                 tracing::warn!("Failed to register global hotkey '{}': {err}", settings.hotkey);
             }
 
-            // Trigger full asynchronous application & UWP scan in background.
+            refresh_directory_watcher(app.handle())?;
+            start_uwp_package_watcher(app.handle());
+
+            // Trigger full asynchronous application & UWP scan in background after watchers
+            // are armed so changes during cold startup are never missed.
             let scan_handle = app.handle().clone();
             tauri::async_runtime::spawn(async move {
                 if let Err(err) = trigger_rebuild_index(&scan_handle).await {
                     tracing::error!("Background app scan failed: {err}");
                 }
             });
-
-            refresh_directory_watcher(app.handle())?;
 
             // Handle `.txz` / `.zip` plugin package passed via OS file association on cold launch.
             let startup_args: Vec<String> = std::env::args().collect();
@@ -269,7 +273,6 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             commands::search::search_items,
-            commands::search::rebuild_index,
             commands::launcher::launch_item,
             commands::launcher::open_item_folder,
             commands::launcher::toggle_pin_item,
@@ -315,7 +318,14 @@ pub fn run() {
         .expect("error while building triex application")
         .run(|app_handle, event| {
             if let tauri::RunEvent::Exit = event {
-                app_handle.state::<AppState>().plugin_backends.stop_all();
+                let state = app_handle.state::<AppState>();
+                if let Ok(mut watcher) = state.dir_watcher.lock() {
+                    *watcher = None;
+                }
+                if let Ok(mut watcher) = state.uwp_watcher.lock() {
+                    *watcher = None;
+                }
+                state.plugin_backends.stop_all();
             }
         });
 }

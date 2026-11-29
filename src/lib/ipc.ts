@@ -103,10 +103,6 @@ export const ipc = {
     return invoke("search_items", { query, requestId, limit });
   },
 
-  rebuildIndex(): Promise<IndexStatus> {
-    return invoke("rebuild_index");
-  },
-
   launchItem(itemId: string, asAdmin = false): Promise<void> {
     return invoke("launch_item", { itemId, asAdmin });
   },

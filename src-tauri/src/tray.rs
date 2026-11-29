@@ -3,17 +3,15 @@ use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent}
 use tauri::AppHandle;
 
 use crate::commands::launcher::{show_main_launcher, toggle_main_launcher};
-use crate::commands::search::trigger_rebuild_index;
 use crate::commands::settings::open_settings_window;
 use crate::error::AppResult;
 
 pub fn setup_tray(app: &AppHandle) -> AppResult<()> {
     let show_item = MenuItem::with_id(app, "show", "显示 / 隐藏启动器", true, None::<&str>)?;
     let settings_item = MenuItem::with_id(app, "settings", "偏好设置...", true, None::<&str>)?;
-    let rebuild_item = MenuItem::with_id(app, "rebuild", "重建应用索引", true, None::<&str>)?;
     let quit_item = MenuItem::with_id(app, "quit", "退出 Triex", true, None::<&str>)?;
 
-    let menu = Menu::with_items(app, &[&show_item, &settings_item, &rebuild_item, &quit_item])?;
+    let menu = Menu::with_items(app, &[&show_item, &settings_item, &quit_item])?;
 
     let mut builder = TrayIconBuilder::new()
         .menu(&menu)
@@ -26,12 +24,6 @@ pub fn setup_tray(app: &AppHandle) -> AppResult<()> {
                 let handle = app.clone();
                 tauri::async_runtime::spawn(async move {
                     let _ = open_settings_window(&handle);
-                });
-            }
-            "rebuild" => {
-                let handle = app.clone();
-                tauri::async_runtime::spawn(async move {
-                    let _ = trigger_rebuild_index(&handle).await;
                 });
             }
             "quit" => {

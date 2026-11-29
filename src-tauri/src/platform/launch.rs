@@ -172,7 +172,7 @@ fn lock_workstation() -> AppResult<()> {
 fn sleep_workstation() -> AppResult<()> {
     use windows::Win32::System::Power::SetSuspendState;
     let ok = unsafe { SetSuspendState(false, false, false) };
-    if ok.as_bool() {
+    if ok {
         Ok(())
     } else {
         Err(AppError::Platform("SetSuspendState failed".to_string()))

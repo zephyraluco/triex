@@ -101,34 +101,26 @@ impl Default for AppSettings {
 pub struct AppPaths {
     pub data_dir: PathBuf,
     pub db_path: PathBuf,
-    pub icons_dir: PathBuf,
     pub plugins_dir: PathBuf,
     pub plugin_data_dir: PathBuf,
 }
 
 impl AppPaths {
     pub fn resolve(base_dir: PathBuf) -> AppResult<Self> {
-        let icons_dir = base_dir.join("icons");
         let plugins_dir = base_dir.join("plugins");
         let plugin_data_dir = base_dir.join("plugin-data");
         let db_path = base_dir.join("triex.db");
 
         std::fs::create_dir_all(&base_dir)?;
-        std::fs::create_dir_all(&icons_dir)?;
         std::fs::create_dir_all(&plugins_dir)?;
         std::fs::create_dir_all(&plugin_data_dir)?;
 
         Ok(Self {
             data_dir: base_dir,
             db_path,
-            icons_dir,
             plugins_dir,
             plugin_data_dir,
         })
-    }
-
-    pub fn icon_file(&self, icon_key: &str) -> PathBuf {
-        self.icons_dir.join(format!("{icon_key}.png"))
     }
 
     pub fn plugin_dir(&self, plugin_id: &str) -> PathBuf {

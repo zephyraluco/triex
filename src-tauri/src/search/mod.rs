@@ -6,7 +6,7 @@ pub mod pinyin_index;
 use std::collections::HashMap;
 
 use crate::search::frecency::compute_frecency;
-use crate::search::index::{IndexedItem, RawSearchItem, SearchResultItem};
+use crate::search::index::{IndexedItem, ItemKind, RawSearchItem, SearchResultItem};
 use crate::search::matcher::score_item;
 use crate::storage::apps_repo::UsageRecord;
 use crate::storage::now_unix_secs;
@@ -16,6 +16,7 @@ use crate::storage::now_unix_secs;
 pub struct SearchEngine {
     items: Vec<IndexedItem>,
     item_positions: HashMap<String, usize>,
+    icon_sources: HashMap<String, String>,
 }
 
 impl Default for SearchEngine {
@@ -29,6 +30,7 @@ impl SearchEngine {
         Self {
             items: Vec::new(),
             item_positions: HashMap::new(),
+            icon_sources: HashMap::new(),
         }
     }
 
@@ -56,6 +58,7 @@ impl SearchEngine {
 
         let mut items = Vec::with_capacity(raw_items.len());
         let mut item_positions = HashMap::with_capacity(raw_items.len());
+        let mut icon_sources = HashMap::with_capacity(raw_items.len());
 
         for raw in raw_items {
             let name_lower = raw.name.to_lowercase();
@@ -72,12 +75,27 @@ impl SearchEngine {
                 .get(&raw.id)
                 .map(|rec| compute_frecency(*rec, now))
                 .unwrap_or(0.0);
+            if !raw.icon_key.is_empty() {
+                match raw.kind {
+                    ItemKind::App => {
+                        icon_sources.insert(raw.icon_key.clone(), raw.exec_path.clone());
+                    }
+                    ItemKind::UwpApp => {
+                        icon_sources.insert(
+                            raw.icon_key.clone(),
+                            format!("shell:AppsFolder\\{}", raw.exec_path),
+                        );
+                    }
+                    _ => {}
+                }
+            }
             item_positions.insert(raw.id.clone(), items.len());
             items.push(IndexedItem::from_raw(raw, frecency));
         }
 
         self.items = items;
         self.item_positions = item_positions;
+        self.icon_sources = icon_sources;
     }
 
     /// Updates frecency score for a single item immediately after it is launched.
@@ -104,6 +122,10 @@ impl SearchEngine {
             .get(item_id)
             .and_then(|&idx| self.items.get(idx))
             .map(|item| &item.raw)
+    }
+
+    pub fn get_icon_source(&self, icon_key: &str) -> Option<&str> {
+        self.icon_sources.get(icon_key).map(String::as_str)
     }
 
     /// Searches indexed items using continuous substring matching and returns all matching hits

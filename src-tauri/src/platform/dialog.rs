@@ -38,7 +38,7 @@ pub fn open_plugin_file_dialog(owner_hwnd: isize) -> AppResult<Option<String>> {
             dialog.SetFileTypes(&filters)?;
             dialog.SetFileTypeIndex(1)?;
 
-            let owner = HWND(owner_hwnd as *mut std::ffi::c_void);
+            let owner = (owner_hwnd != 0).then_some(HWND(owner_hwnd as *mut std::ffi::c_void));
             if let Err(err) = dialog.Show(owner) {
                 if err.code() == ERROR_CANCELLED.to_hresult() {
                     return Ok(None);

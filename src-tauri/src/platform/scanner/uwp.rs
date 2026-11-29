@@ -4,8 +4,8 @@ use crate::search::index::{ItemKind, RawSearchItem};
 #[cfg(windows)]
 pub fn scan_uwp_apps() -> Vec<RawSearchItem> {
     use windows::core::{Interface, GUID};
+    use windows::Win32::Foundation::PROPERTYKEY;
     use windows::Win32::System::Com::{CoInitializeEx, CoTaskMemFree, CoUninitialize, COINIT_APARTMENTTHREADED};
-    use windows::Win32::UI::Shell::PropertiesSystem::PROPERTYKEY;
     use windows::Win32::UI::Shell::{
         BHID_EnumItems, FOLDERID_AppsFolder, IEnumShellItems, IShellItem, IShellItem2,
         SHGetKnownFolderItem, KF_FLAG_DEFAULT, SIGDN_NORMALDISPLAY,

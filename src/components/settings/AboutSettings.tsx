@@ -230,7 +230,7 @@ export function AboutSettings() {
           <div className="space-y-0.5 pr-4">
             <div className="text-[13px] font-medium text-foreground">本地数据目录</div>
             <p className="text-xs text-muted-foreground">
-              数据库、图标缓存与已安装插件均保存在用户数据目录，升级或重装不会丢失。
+              数据库与已安装插件均保存在用户数据目录，升级或重装不会丢失。
             </p>
           </div>
           <Button
