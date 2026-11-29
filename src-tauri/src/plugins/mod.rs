@@ -17,12 +17,12 @@ use crate::plugins::manifest::PluginManifest;
 use crate::storage::Database;
 
 /// Supported plugin package archive extensions (underlying standard ZIP format).
-pub const PLUGIN_PACKAGE_EXT: &str = "txz";
+pub const PLUGIN_PACKAGE_EXT: &str = "tixz";
 const MAX_ARCHIVE_FILES: usize = 2_000;
 const MAX_ARCHIVE_BYTES: u64 = 100 * 1024 * 1024; // 100 MiB
 static TEMP_EXTRACT_SEQ: AtomicU64 = AtomicU64::new(1);
 
-/// Returns true if the path has a supported plugin package archive extension (`.txz` or `.zip`).
+/// Returns true if the path has a supported plugin package archive extension (`.tixz` or `.zip`).
 pub fn is_supported_package_path(path: &Path) -> bool {
     path.extension()
         .and_then(|e| e.to_str())
@@ -68,7 +68,7 @@ pub fn sync_installed_plugins(paths: &AppPaths, db: &Database) -> AppResult<usiz
     Ok(synced)
 }
 
-/// Reads and validates `plugin.json` from either a local directory or a `.txz` / `.zip` archive
+/// Reads and validates `plugin.json` from either a local directory or a `.tixz` / `.zip` archive
 /// without extracting the full package, allowing the host to inspect metadata or stop an existing
 /// instance before overwriting files.
 pub fn inspect_plugin_manifest(source_path: &Path) -> AppResult<PluginManifest> {
@@ -93,12 +93,12 @@ pub fn inspect_plugin_manifest(source_path: &Path) -> AppResult<PluginManifest> 
         return Ok(manifest);
     }
     Err(AppError::InvalidInput(format!(
-        "Unsupported plugin source (expected directory, .txz, or .zip): {}",
+        "Unsupported plugin source (expected directory, .tixz, or .zip): {}",
         source_path.display()
     )))
 }
 
-/// Installs a plugin from either a local directory or a `.txz` / `.zip` package archive.
+/// Installs a plugin from either a local directory or a `.tixz` / `.zip` package archive.
 pub fn install_plugin_from_path(
     source_path: &Path,
     paths: &AppPaths,
@@ -111,7 +111,7 @@ pub fn install_plugin_from_path(
         return install_plugin_from_package(source_path, paths, db);
     }
     Err(AppError::InvalidInput(format!(
-        "Plugin path must be a directory or a .txz / .zip archive: {}",
+        "Plugin path must be a directory or a .tixz / .zip archive: {}",
         source_path.display()
     )))
 }
@@ -148,7 +148,7 @@ pub fn install_plugin_from_dir(
     Ok(manifest)
 }
 
-/// Safely extracts a `.txz` or `.zip` plugin archive into a staging directory, validates
+/// Safely extracts a `.tixz` or `.zip` plugin archive into a staging directory, validates
 /// `plugin.json`, atomically replaces `%LocalAppData%\triex\plugins\<id>`, and registers it.
 pub fn install_plugin_from_package(
     archive_path: &Path,
@@ -157,7 +157,7 @@ pub fn install_plugin_from_package(
 ) -> AppResult<PluginManifest> {
     if !archive_path.is_file() || !is_supported_package_path(archive_path) {
         return Err(AppError::InvalidInput(format!(
-            "Expected a .txz or .zip plugin package: {}",
+            "Expected a .tixz or .zip plugin package: {}",
             archive_path.display()
         )));
     }
@@ -374,10 +374,10 @@ mod tests {
     }
 
     #[test]
-    fn should_install_txz_and_zip_packages_including_nested_root() {
-        let paths = make_temp_paths("txz-nested");
+    fn should_install_tixz_and_zip_packages_including_nested_root() {
+        let paths = make_temp_paths("tixz-nested");
         let db = Database::open(&paths.db_path).unwrap();
-        let pkg_path = paths.data_dir.join("demo-calc.txz");
+        let pkg_path = paths.data_dir.join("demo-calc.tixz");
 
         {
             let f = File::create(&pkg_path).unwrap();
@@ -406,7 +406,7 @@ mod tests {
 
     #[test]
     fn should_reject_path_traversal_in_archive() {
-        let paths = make_temp_paths("txz-evil");
+        let paths = make_temp_paths("tixz-evil");
         let db = Database::open(&paths.db_path).unwrap();
         let pkg_path = paths.data_dir.join("evil.zip");
 

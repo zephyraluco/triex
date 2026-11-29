@@ -251,7 +251,7 @@ pub fn run() {
                 }
             });
 
-            // Handle `.txz` / `.zip` plugin package passed via OS file association on cold launch.
+            // Handle `.tixz` / `.zip` plugin package passed via OS file association on cold launch.
             let startup_args: Vec<String> = std::env::args().collect();
             maybe_install_package_from_args(app.handle(), &startup_args);
 

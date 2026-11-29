@@ -31,7 +31,7 @@ pub fn list_plugins(
     Ok(state.list_cached_plugins())
 }
 
-/// Installs or updates a plugin from a `.txz` / `.zip` archive or local directory,
+/// Installs or updates a plugin from a `.tixz` / `.zip` archive or local directory,
 /// safely stopping any active webview or backend process for that plugin ID beforehand.
 pub async fn install_plugin_source(app: &AppHandle, source_path: &str) -> AppResult<PluginManifest> {
     let trimmed = source_path.trim().trim_matches('"');

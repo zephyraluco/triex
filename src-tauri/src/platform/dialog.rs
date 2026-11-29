@@ -1,6 +1,6 @@
 use crate::error::{AppError, AppResult};
 
-/// Opens a native OS file picker filtered for `.txz` and `.zip` Triex plugin packages.
+/// Opens a native OS file picker filtered for `.tixz` and `.zip` Triex plugin packages.
 #[cfg(windows)]
 pub fn open_plugin_file_dialog(owner_hwnd: isize) -> AppResult<Option<String>> {
     use windows::core::w;
@@ -27,8 +27,8 @@ pub fn open_plugin_file_dialog(owner_hwnd: isize) -> AppResult<Option<String>> {
 
             let filters = [
                 COMDLG_FILTERSPEC {
-                    pszName: w!("Triex 插件安装包 (*.txz;*.zip)"),
-                    pszSpec: w!("*.txz;*.zip"),
+                    pszName: w!("Triex 插件安装包 (*.tixz;*.zip)"),
+                    pszSpec: w!("*.tixz;*.zip"),
                 },
                 COMDLG_FILTERSPEC {
                     pszName: w!("所有文件 (*.*)"),

@@ -60,7 +60,7 @@ export function PluginManager() {
   return (
     <ContentSection
       title="已安装插件"
-      description="支持 .txz / .zip 插件安装包，安装于 %LocalAppData%\triex\plugins\。"
+      description="支持 .tixz / .zip 插件安装包，安装于 %LocalAppData%\triex\plugins\。"
       action={
         <div className="flex shrink-0 items-center gap-1.5">
           <Button
@@ -102,9 +102,9 @@ export function PluginManager() {
           <Blocks className="mx-auto size-8 text-muted-foreground/50" />
           <p className="mt-2.5 text-sm font-medium">暂未安装本地插件</p>
           <p className="mx-auto mt-1 max-w-sm text-xs text-muted-foreground">
-            点击右上角「添加插件」选择 <code className="rounded bg-surface-active px-1">.txz</code>{" "}
+            点击右上角「添加插件」选择 <code className="rounded bg-surface-active px-1">.tixz</code>{" "}
             或 <code className="rounded bg-surface-active px-1">.zip</code> 安装包，也可直接双击{" "}
-            <code className="rounded bg-surface-active px-1">.txz</code> 文件安装。
+            <code className="rounded bg-surface-active px-1">.tixz</code> 文件安装。
           </p>
         </div>
       ) : (

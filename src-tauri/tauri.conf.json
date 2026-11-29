@@ -23,9 +23,9 @@
     "resources": ["resources/plugin-bridge.js"],
     "fileAssociations": [
       {
-        "ext": ["txz"],
+        "ext": ["tixz"],
         "name": "Triex Plugin Package",
-        "description": "Triex 插件安装包 (.txz)",
+        "description": "Triex 插件安装包 (.tixz)",
         "mimeType": "application/vnd.triex.plugin+zip"
       }
     ],
