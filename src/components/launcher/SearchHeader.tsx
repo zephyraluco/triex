@@ -15,6 +15,7 @@ import {
   MoreVertical,
   X,
 } from "lucide-react";
+import triexIcon from "@/assets/triex-icon.svg";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ipc } from "@/lib/ipc";
@@ -67,20 +68,6 @@ function handleInputMouseDown(
   window.addEventListener("mouseup", cleanup);
 }
 
-function TriexLogoGlyph({ className = "size-4" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <path
-        d="M5.5 7h13M12 7v10.5M7.5 11.5h9"
-        stroke="currentColor"
-        strokeWidth="2.3"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
 function TriexBrandBadge() {
   const settingsOpen = useLauncherStore((s) => s.settingsOpen);
   const toggleSettings = useLauncherStore((s) => s.toggleSettings);
@@ -89,7 +76,7 @@ function TriexBrandBadge() {
     <Button
       type="button"
       size="icon"
-      variant="default"
+      variant="ghost"
       onClick={toggleSettings}
       onContextMenu={(event) => {
         event.preventDefault();
@@ -97,9 +84,14 @@ function TriexBrandBadge() {
         void ipc.showBrandContextMenu();
       }}
       aria-label={settingsOpen ? "返回搜索" : "打开设置"}
-      className="size-9 shrink-0 overflow-hidden rounded-full shadow-xs"
+      className="size-9 shrink-0 rounded-full p-0.5 hover:bg-surface-hover"
     >
-      <TriexLogoGlyph className="size-5" />
+      <img
+        src={triexIcon}
+        alt="Triex"
+        draggable={false}
+        className="size-8 object-contain"
+      />
     </Button>
   );
 }
@@ -166,10 +158,9 @@ function ActiveModePill({
 
         <div
           className={cn(
-            "flex size-9 items-center justify-center overflow-hidden rounded-full shadow-xs",
-            !isPlugin && "bg-primary text-primary-foreground",
-            isPlugin && !showPluginImage && "bg-violet-600 text-white",
-            showPluginImage && "bg-surface",
+            "flex size-9 items-center justify-center overflow-hidden rounded-full",
+            isPlugin && !showPluginImage && "bg-violet-600 text-white shadow-xs",
+            isPlugin && showPluginImage && "bg-surface shadow-xs",
           )}
         >
           {isPlugin ? (
@@ -185,7 +176,12 @@ function ActiveModePill({
               <Blocks className="size-[18px]" />
             )
           ) : (
-            <TriexLogoGlyph className="size-5" />
+            <img
+              src={triexIcon}
+              alt="Triex"
+              draggable={false}
+              className="size-8 object-contain"
+            />
           )}
         </div>
       </div>

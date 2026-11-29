@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <defs>
+    <clipPath id="triex-diamond">
+      <path d="M 47.4,6.9 Q 50,4 52.6,6.9 L 89.4,47.1 Q 92,50 89.4,52.9 L 52.6,93.1 Q 50,96 47.4,93.1 L 10.6,52.9 Q 8,50 10.6,47.1 Z" />
+    </clipPath>
+  </defs>
+  <g clip-path="url(#triex-diamond)">
+    <!-- Top-left bright silver facet -->
+    <polygon points="50,2 50.5,48.5 6,50.5" fill="#D4D4D8" />
+    <!-- Right main graphite facet -->
+    <polygon points="50,2 94,50 61.5,61.5 49.5,48" fill="#71717A" />
+    <!-- Bottom-right deep obsidian underside -->
+    <polygon points="94,50 50,98 61,60.8" fill="#1F1F23" />
+    <!-- Bottom-left upper platinum bevel -->
+    <polygon points="6,50 50.2,47.8 61.5,61.2" fill="#A1A1AA" />
+    <!-- Bottom-left deep charcoal facet -->
+    <polygon points="6,49.8 61.5,61 50,98" fill="#323238" />
+  </g>
+</svg>
